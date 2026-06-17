@@ -1,5 +1,63 @@
-import { useEffect, useState } from "react";
-import { getProjects } from "../service/api";
+import { useState } from "react";
+
+// ─── Hardcoded Data ────────────────────────────────────────────────────────────
+
+const PROJECTS_DATA = [
+  {
+    id: 1,
+    title: "Forare Akuten",
+    description:
+      "Multi-language service booking platform for transport, cleaning, and moving — built at Foxmindtech.",
+    technologies: ["React", "TailwindCSS", "Node.js", "i18n"],
+    link: "https://forareakuten.se/",
+    image: "",
+  },
+  {
+    id: 2,
+    title: "Transport Cleaning",
+    description:
+      "Service booking platform for transport and cleaning with real-time availability and secure scheduling.",
+    technologies: ["React", "TailwindCSS", "REST API"],
+    link: "https://yasir45455.github.io/transportcleaner/",
+    image: "",
+  },
+  {
+    id: 3,
+    title: "ODL Library",
+    description:
+      "Full-featured library platform with book borrowing, selling, filtering, and admin management.",
+    technologies: ["MERN Stack", "MongoDB", "Express"],
+    link: "https://library.speckpro.com/",
+    image: "",
+  },
+  {
+    id: 4,
+    title: "Jarries Store",
+    description:
+      "Modern e-commerce platform with advanced product filtering, cart, and secure Stripe checkout.",
+    technologies: ["React", "Node.js", "Stripe", "MongoDB"],
+    link: "https://yasir45455.github.io/jarries/",
+    image: "",
+  },
+  {
+    id: 5,
+    title: "Kasooko - Cloud Communications",
+    description:
+      "Optimize customer engagement on a large scale with cloud-based communication tools.",
+    technologies: ["React", "Node.js", "Cloud", "API"],
+    link: "https://kasookoo.com/",
+    image: "",
+  },
+  {
+    id: 6,
+    title: "MyLimo — Premium Travel",
+    description:
+      "A premium way to highlight top-tier travel, ensuring comfort, style, and sophistication in every ride.",
+    technologies: ["Next.js", "MUI", "MongoDB"],
+    link: "https://mylimo.ae/",
+    image: "",
+  },
+];
 
 // ─── Accent palette ────────────────────────────────────────────────────────────
 
@@ -22,12 +80,9 @@ const GRADIENTS = {
 };
 
 // ─── Screenshot URL builder ────────────────────────────────────────────────────
-// Uses a free screenshot API to generate a preview image from a live URL.
-// microlink.io is free, reliable, and needs no API key.
 
 function getScreenshotUrl(liveUrl) {
   if (!liveUrl || liveUrl === "#") return null;
-  // microlink screenshot API — free tier, no key needed
   return `https://api.microlink.io/?url=${encodeURIComponent(liveUrl)}&screenshot=true&meta=false&embed=screenshot.url`;
 }
 
@@ -38,7 +93,6 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
 
   const link = project.link || project.url || "#";
 
-  // Priority: project.image field → live screenshot from link → fallback placeholder
   const manualSrc = project.image?.trim();
   const hasManualImage =
     manualSrc &&
@@ -47,8 +101,6 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
       manualSrc.match(/\.(png|jpe?g|gif|webp|svg|avif)$/i));
 
   const screenshotSrc = !hasManualImage ? getScreenshotUrl(link) : null;
-
-  // Which src to actually render
   const activeSrc = hasManualImage ? manualSrc : screenshotSrc;
   const hasImage = activeSrc && !imgError;
 
@@ -63,14 +115,12 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
           style={{ display: "block" }}
         />
       ) : (
-        /* ── Stylised fallback ── */
         <div
           className="w-full h-full flex flex-col items-center justify-center gap-3 px-6 text-center select-none"
           style={{
             background: `linear-gradient(135deg,${colors[0]},${colors[1]})`,
           }}
         >
-          {/* Decorative ring */}
           <div
             className="absolute inset-0 flex items-center justify-center pointer-events-none"
             aria-hidden
@@ -86,7 +136,6 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
             />
           </div>
 
-          {/* Initials badge */}
           <span
             className="relative z-10 flex items-center justify-center rounded-2xl font-black text-2xl"
             style={{
@@ -109,7 +158,6 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
         </div>
       )}
 
-      {/* Bottom fade */}
       <div
         className="absolute inset-x-0 bottom-0 h-16 pointer-events-none"
         style={{
@@ -117,7 +165,6 @@ function ProjectPreview({ project, accent, colors, height, hovered }) {
         }}
       />
 
-      {/* Hover overlay with CTA */}
       <div
         style={{
           position: "absolute",
@@ -184,7 +231,6 @@ function ProjectCard({ project, large, index }) {
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      {/* Featured badge */}
       {index === 0 && (
         <span
           className="absolute top-3 left-3 z-20 text-xs font-bold px-2.5 py-1 rounded-full"
@@ -199,7 +245,6 @@ function ProjectCard({ project, large, index }) {
         </span>
       )}
 
-      {/* ── Image / Preview ── */}
       <ProjectPreview
         project={project}
         accent={accent}
@@ -208,7 +253,6 @@ function ProjectCard({ project, large, index }) {
         hovered={hovered}
       />
 
-      {/* ── Content ── */}
       <div className="flex flex-col flex-1 p-5 gap-2.5">
         <h3
           className="font-bold text-white leading-tight"
@@ -251,49 +295,11 @@ function ProjectCard({ project, large, index }) {
   );
 }
 
-// ─── Skeleton loader ──────────────────────────────────────────────────────────
-
-function SkeletonCard({ large }) {
-  return (
-    <div
-      className="rounded-2xl overflow-hidden animate-pulse"
-      style={{
-        background: "rgba(255,255,255,0.04)",
-        border: "1px solid rgba(255,255,255,0.06)",
-        height: large ? 360 : 280,
-      }}
-    >
-      <div
-        style={{
-          height: large ? 220 : 160,
-          background: "rgba(255,255,255,0.05)",
-        }}
-      />
-      <div className="p-5 space-y-3">
-        <div className="h-4 w-2/3 rounded-full bg-white/10" />
-        <div className="h-3 w-full rounded-full bg-white/6" />
-        <div className="h-3 w-5/6 rounded-full bg-white/6" />
-      </div>
-    </div>
-  );
-}
-
 // ─── Portfolio Section ────────────────────────────────────────────────────────
 
 export default function Portfolio() {
-  const [projects, setProjects] = useState([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    getProjects()
-      .then((data) => setProjects(Array.isArray(data) ? data : []))
-      .catch(console.error)
-      .finally(() => setLoading(false));
-  }, []);
-
   return (
     <section>
-      {/* Heading */}
       <div className="mb-8 animate-fade-up">
         <h2
           className="font-display section-title-line"
@@ -311,39 +317,17 @@ export default function Portfolio() {
         </p>
       </div>
 
-      {/* Grid */}
-      {loading ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-          <div className="sm:col-span-2">
-            <SkeletonCard large />
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
+        {PROJECTS_DATA.map((p, i) => (
+          <div
+            key={p.id}
+            className={`animate-fade-up ${i === 0 ? "sm:col-span-2" : ""}`}
+            style={{ animationDelay: `${i * 60}ms` }}
+          >
+            <ProjectCard project={p} large={i === 0} index={i} />
           </div>
-          <SkeletonCard />
-          <SkeletonCard />
-        </div>
-      ) : projects.length === 0 ? (
-        <div
-          className="rounded-2xl flex flex-col items-center justify-center gap-3 py-20"
-          style={{
-            border: "1px dashed rgba(255,255,255,0.1)",
-            color: "#4b5563",
-          }}
-        >
-          <span className="text-4xl">📦</span>
-          <p className="text-sm font-medium">No projects added yet.</p>
-        </div>
-      ) : (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 md:gap-4">
-          {projects.map((p, i) => (
-            <div
-              key={p.id}
-              className={`animate-fade-up ${i === 0 ? "sm:col-span-2" : ""}`}
-              style={{ animationDelay: `${i * 60}ms` }}
-            >
-              <ProjectCard project={p} large={i === 0} index={i} />
-            </div>
-          ))}
-        </div>
-      )}
+        ))}
+      </div>
     </section>
   );
 }

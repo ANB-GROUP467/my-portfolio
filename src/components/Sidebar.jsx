@@ -1,6 +1,68 @@
-import { useEffect, useState } from "react";
-import { getSkills, getTools } from "../service/api";
+import { useState } from "react";
 import avatarImg from "./MuhammadAlyan.jpg";
+
+/* ─── Hardcoded Data ─────────────────────────────────────────────── */
+const SKILLS_DATA = [
+  { id: 1, name: "ReactJs", category: "Frontend", proficiency: "Expert" },
+  { id: 2, name: "NextJs", category: "Frontend", proficiency: "Expert" },
+  { id: 3, name: "TailwindCSS", category: "Frontend", proficiency: "Advanced" },
+  { id: 4, name: "Redux", category: "Frontend", proficiency: "Advanced" },
+  { id: 5, name: "CSS Sass", category: "Frontend", proficiency: "Advanced" },
+  { id: 6, name: "MUI", category: "Frontend", proficiency: "Advanced" },
+  {
+    id: 7,
+    name: "Frontend Animations",
+    category: "Frontend",
+    proficiency: "Advanced",
+  },
+  {
+    id: 8,
+    name: "API Integrations",
+    category: "Frontend",
+    proficiency: "Advanced",
+  },
+  { id: 9, name: "Bootstrap", category: "Frontend", proficiency: "Advanced" },
+  { id: 10, name: "NodeJS", category: "Backend", proficiency: "Advanced" },
+  { id: 11, name: "ExpressJS", category: "Backend", proficiency: "Advanced" },
+  { id: 12, name: "REST APIs", category: "Backend", proficiency: "Advanced" },
+  { id: 13, name: "MVC", category: "Backend", proficiency: "Advanced" },
+  { id: 14, name: "MongoDB", category: "Database", proficiency: "Advanced" },
+  { id: 15, name: "MySQL", category: "Database", proficiency: "Intermediate" },
+  {
+    id: 16,
+    name: "ChatGPT",
+    category: "AI & Automations",
+    proficiency: "Advanced",
+  },
+  {
+    id: 17,
+    name: "Claude",
+    category: "AI & Automations",
+    proficiency: "Advanced",
+  },
+  {
+    id: 18,
+    name: "Gemini",
+    category: "AI & Automations",
+    proficiency: "Beginner",
+  },
+  {
+    id: 19,
+    name: "Cursor",
+    category: "AI & Automations",
+    proficiency: "Advanced",
+  },
+];
+
+const TOOLS_DATA = [
+  { id: 1, name: "Git", category: "Version Control" },
+  { id: 2, name: "GitHub", category: "Version Control" },
+  { id: 3, name: "Postman", category: "Testing" },
+  { id: 4, name: "Hostinger", category: "Cloud & Hosting" },
+  { id: 5, name: "Vercel", category: "Cloud & Hosting" },
+  { id: 6, name: "Render", category: "Cloud & Hosting" },
+  { id: 7, name: "Railway", category: "Cloud & Hosting" },
+];
 
 /* ─── Constants ──────────────────────────────────────────────────── */
 const FONTS = `
@@ -13,7 +75,7 @@ const FONTS = `
 const socialLinks = [
   {
     label: "LinkedIn",
-    href: "https://linkedin.com/in/muhammadalyan",
+    href: "https://www.linkedin.com/in/muhammad-alyann-302433417",
     icon: (
       <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
         <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
@@ -50,21 +112,6 @@ function groupByCategory(items) {
   }, {});
 }
 
-/* ─── Section skeleton ───────────────────────────────────────────── */
-function SkeletonChips() {
-  return (
-    <div className="flex flex-wrap gap-1.5">
-      {[60, 80, 50, 70, 55].map((w, i) => (
-        <div
-          key={i}
-          className="h-6 rounded-full bg-white/[0.05] animate-pulse"
-          style={{ width: w }}
-        />
-      ))}
-    </div>
-  );
-}
-
 /* ─── Avatar ─────────────────────────────────────────────────────── */
 function Avatar() {
   const [err, setErr] = useState(false);
@@ -73,7 +120,6 @@ function Avatar() {
       className="relative flex-shrink-0 mb-5"
       style={{ width: 96, height: 96 }}
     >
-      {/* Gold ring */}
       <div
         className="absolute inset-0 rounded-full"
         style={{
@@ -98,7 +144,6 @@ function Avatar() {
           )}
         </div>
       </div>
-      {/* Online dot */}
       <span
         className="absolute bottom-1 right-1 w-3 h-3 rounded-full bg-emerald-400 border-2 border-[#0a0a12]"
         style={{ boxShadow: "0 0 6px #34d399" }}
@@ -148,45 +193,23 @@ function CategoryGroup({ category, items, chipStyle }) {
 
 /* ─── Main sidebar content ───────────────────────────────────────── */
 function SidebarContent() {
-  const [skills, setSkills] = useState([]);
-  const [tools, setTools] = useState([]);
-  const [loadingSkills, setLoadingSkills] = useState(true);
-  const [loadingTools, setLoadingTools] = useState(true);
-
-  useEffect(() => {
-    getSkills()
-      .then((d) => setSkills(Array.isArray(d) ? d : []))
-      .catch(console.error)
-      .finally(() => setLoadingSkills(false));
-
-    getTools()
-      .then((d) => setTools(Array.isArray(d) ? d : []))
-      .catch(console.error)
-      .finally(() => setLoadingTools(false));
-  }, []);
-
-  const groupedSkills = groupByCategory(skills);
-  const groupedTools = groupByCategory(tools);
+  const groupedSkills = groupByCategory(SKILLS_DATA);
+  const groupedTools = groupByCategory(TOOLS_DATA);
 
   return (
     <div className="flex flex-col h-full overflow-y-auto scrollbar-thin">
       {/* ── Profile block ── */}
       <div className="flex flex-col items-center pt-9 pb-6 px-6">
         <Avatar />
-
         <h1 className="font-display text-[22px] font-semibold text-white/90 text-center leading-tight tracking-wide mb-0.5">
           Muhammad Alyan
         </h1>
         <p className="font-mono text-[10px] tracking-[2px] uppercase text-white/30 mb-3">
           MERN Stack Developer
         </p>
-
-        {/* Experience badge */}
         <div className="font-mono text-[10.5px] font-medium px-4 py-1.5 rounded-full border border-amber-700/30 bg-amber-700/10 text-amber-400/80 mb-5">
           1 yr+ experience
         </div>
-
-        {/* Social icons */}
         <div className="flex gap-2">
           {socialLinks.map(({ label, href, icon }) => (
             <a
@@ -215,46 +238,29 @@ function SidebarContent() {
       {/* ── Skills ── */}
       <div className="px-6 pt-5 pb-2">
         <SectionHeader label="Skills & Expertise" />
-
-        {loadingSkills ? (
-          <SkeletonChips />
-        ) : skills.length === 0 ? (
-          <p className="font-body text-[12px] text-white/20">
-            No skills found.
-          </p>
-        ) : (
-          Object.entries(groupedSkills).map(([cat, items]) => (
-            <CategoryGroup
-              key={cat}
-              category={cat}
-              items={items}
-              chipStyle="border-violet-500/20 bg-violet-500/8 text-violet-300/80 hover:border-violet-400/40 hover:text-violet-200"
-            />
-          ))
-        )}
+        {Object.entries(groupedSkills).map(([cat, items]) => (
+          <CategoryGroup
+            key={cat}
+            category={cat}
+            items={items}
+            chipStyle="border-violet-500/20 bg-violet-500/8 text-violet-300/80 hover:border-violet-400/40 hover:text-violet-200"
+          />
+        ))}
       </div>
 
-      {/* Subtle divider */}
       <div className="mx-6 my-1 h-px bg-white/[0.05]" />
 
       {/* ── Tools & Platforms ── */}
       <div className="px-6 pt-4 pb-8">
         <SectionHeader label="Tools & Platforms" />
-
-        {loadingTools ? (
-          <SkeletonChips />
-        ) : tools.length === 0 ? (
-          <p className="font-body text-[12px] text-white/20">No tools found.</p>
-        ) : (
-          Object.entries(groupedTools).map(([cat, items]) => (
-            <CategoryGroup
-              key={cat}
-              category={cat}
-              items={items}
-              chipStyle="border-violet-500/20 bg-violet-500/8 text-violet-300/80 hover:border-violet-400/40 hover:text-violet-200"
-            />
-          ))
-        )}
+        {Object.entries(groupedTools).map(([cat, items]) => (
+          <CategoryGroup
+            key={cat}
+            category={cat}
+            items={items}
+            chipStyle="border-violet-500/20 bg-violet-500/8 text-violet-300/80 hover:border-violet-400/40 hover:text-violet-200"
+          />
+        ))}
       </div>
     </div>
   );
@@ -276,7 +282,6 @@ export default function Sidebar() {
           borderRight: "1px solid rgba(255,255,255,0.06)",
         }}
       >
-        {/* Ambient glow */}
         <div
           className="absolute top-0 left-0 w-full h-48 pointer-events-none"
           style={{
@@ -284,7 +289,6 @@ export default function Sidebar() {
               "radial-gradient(ellipse 100% 60% at 50% 0%, rgba(184,151,92,0.07) 0%, transparent 70%)",
           }}
         />
-
         <SidebarContent />
       </aside>
 
@@ -298,7 +302,6 @@ export default function Sidebar() {
         }}
       >
         <div className="flex items-center gap-3">
-          {/* Mini avatar */}
           <div
             className="relative w-8 h-8 rounded-full flex-shrink-0"
             style={{
@@ -325,8 +328,6 @@ export default function Sidebar() {
             </p>
           </div>
         </div>
-
-        {/* Hamburger */}
         <button
           onClick={() => setOpen(true)}
           className="w-9 h-9 rounded-xl border border-white/[0.08] bg-white/[0.03] flex flex-col items-center justify-center gap-[5px] text-white/40 hover:text-amber-400/80 hover:border-amber-600/30 transition-all"
@@ -340,13 +341,10 @@ export default function Sidebar() {
       {/* Mobile drawer */}
       {open && (
         <div className="md:hidden fixed inset-0 z-50 flex">
-          {/* Backdrop */}
           <div
             className="absolute inset-0 bg-black/75 backdrop-blur-sm"
             onClick={() => setOpen(false)}
           />
-
-          {/* Drawer panel */}
           <aside
             className="relative z-10 w-[285px] h-full flex flex-col"
             style={{
